@@ -33,6 +33,8 @@ export const config = {
   emailLimitPerHour: num(env.EMAIL_LIMIT_PER_HOUR, 5),
   // Same content resubmitted within this window is treated as a duplicate
   duplicateWindowMs: num(env.DUPLICATE_WINDOW_MS, 10 * 60 * 1000),
+  // Bearer token for the admin search API. Empty = admin API disabled.
+  adminToken: env.ADMIN_TOKEN || '',
   // Fixed by the assignment, so not configurable
   files: {
     maxCount: 3,

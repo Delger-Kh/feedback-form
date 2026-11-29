@@ -5,11 +5,13 @@
   "description": "Secure feedback form with file uploads (Express + SQLite)",
   "type": "module",
   "main": "src/server.js",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "test": "node --test tests/"
+    "test": "node --test \"tests/**/*.test.js\""
   },
   "dependencies": {
     "better-sqlite3": "^12.4.1",

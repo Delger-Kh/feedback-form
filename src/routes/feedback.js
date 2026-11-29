@@ -84,8 +84,9 @@ const alreadySaved = (res, sub) =>
     message: `Таны хүсэлт өмнө нь бүртгэгдсэн байна. Дугаар: ${sub.public_id}`,
   });
 
+// Structured security log (one JSON line per event) — easy to grep or ship to a log service
 const log = (event, req, extra = {}) =>
-  console.warn(JSON.stringify({ t: new Date().toISOString(), event, ip: hashIp(req.ip), ...extra }));
+  process.env.NODE_ENV !== 'test' && console.warn(JSON.stringify({ t: new Date().toISOString(), event, ip: hashIp(req.ip), ...extra }));
 
 export function feedbackRouter(db) {
   const router = express.Router();
