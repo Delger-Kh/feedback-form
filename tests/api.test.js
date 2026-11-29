@@ -224,6 +224,36 @@ test('server rejects invalid fields even if the browser is bypassed', async () =
 
 // ---------- Admin search + headers ----------
 
+test('admin: search by reference id, update status, filter by status', async () => {
+  const a = agent();
+  const r = await submit(a, { fields: validFields(), token: await getToken(a) });
+  const auth = ['Authorization', 'Bearer admin-test-token'];
+  const byRef = await request(app).get('/api/admin/feedback').query({ q: r.body.id.toLowerCase() }).set(...auth);
+  assert.equal(byRef.body.total, 1);
+  assert.equal(byRef.body.items[0].public_id, r.body.id);
+
+  const patch = await request(app).patch(`/api/admin/feedback/${r.body.id}`).set(...auth).send({ status: 'closed' });
+  assert.equal(patch.status, 200);
+  assert.equal((await request(app).patch(`/api/admin/feedback/${r.body.id}`).set(...auth).send({ status: 'hacked' })).status, 400);
+  assert.equal((await request(app).patch('/api/admin/feedback/FB-00000000-XXXXXX').set(...auth).send({ status: 'closed' })).status, 404);
+  assert.equal((await request(app).patch(`/api/admin/feedback/${r.body.id}`).send({ status: 'new' })).status, 401);
+
+  const closed = await request(app).get('/api/admin/feedback').query({ status: 'closed' }).set(...auth);
+  assert.ok(closed.body.items.some((x) => x.public_id === r.body.id));
+});
+
+test('admin: file download is forced as attachment', async () => {
+  const a = agent();
+  const r = await submit(a, { fields: validFields(), token: await getToken(a), files: [{ buffer: FILES.pdf, name: 'баримт.pdf' }] });
+  const list = await request(app).get('/api/admin/feedback').query({ q: r.body.id }).set('Authorization', 'Bearer admin-test-token');
+  const fileId = list.body.items[0].files[0].id;
+  const dl = await request(app).get(`/api/admin/files/${fileId}`).set('Authorization', 'Bearer admin-test-token');
+  assert.equal(dl.status, 200);
+  assert.match(dl.headers['content-disposition'], /^attachment/);
+  assert.equal(dl.headers['content-type'], 'application/pdf');
+  assert.equal((await request(app).get(`/api/admin/files/${fileId}`)).status, 401);
+});
+
 test('admin search: requires token, finds by Cyrillic word prefix and filters', async () => {
   const a = agent();
   await submit(a, { fields: validFields({ topic: 'complaint', message: 'Төлбөрийн системд алдаа гарч байна.' }), token: await getToken(a) });

@@ -39,19 +39,29 @@ npm start
 |---|---|
 | `/` | Форм |
 | `/privacy.html` | Нууцлалын бодлого (жишээ) |
+| `/admin.html` | **Админ хуудас:** хайлт, шүүлтүүр, төлөв солих, файл татах (`ADMIN_TOKEN`-оор нэвтэрнэ) |
 | `GET /api/health` | Серверийн төлөв |
 | `GET /api/admin/feedback` | Админ хайлт (`ADMIN_TOKEN` шаардлагатай, доор) |
 
-### Админ хайлт
+### Админ хуудас, хайлт
 
-`.env` дотор `ADMIN_TOKEN=<дурын урт нууц үг>` тохируулна. Хоосон бол админ API бүрэн унтарна.
+`.env` дотор `ADMIN_TOKEN=<дурын урт нууц үг>` тохируулна (өөрөө зохиох нууц үг). Хоосон бол админ API бүрэн унтарна.
+
+**Хөтчөөр:** http://localhost:3000/admin.html → токеноо оруулна → үг эсвэл `FB-…` дугаараар хайх, сэдэв/төлөв/имэйл/огноогоор шүүх, төлөвийг (Шинэ → Шийдэж байна → Хаагдсан) солих, хавсралт татах. Токен зөвхөн тухайн табд (sessionStorage) хадгалагдана.
+
+**API-аар:**
 
 ```bash
 curl -H "Authorization: Bearer <ADMIN_TOKEN>" "http://localhost:3000/api/admin/feedback?q=төлбөр&topic=complaint&status=new&from=2026-11-01&limit=50"
 curl -H "Authorization: Bearer <ADMIN_TOKEN>" -OJ "http://localhost:3000/api/admin/files/1"
 ```
 
-Шүүлтүүрүүд: `q` (нэр, зурвас дотор бүтэн текст хайлт, кирилл үгийн эхлэлээр), `topic` (`question` / `suggestion` / `complaint`), `status`, `email`, `from`, `to` (ISO огноо), `limit` (≤200), `offset`.
+```bash
+curl -X PATCH -H "Authorization: Bearer <ADMIN_TOKEN>" -H "Content-Type: application/json" \
+     -d '{"status":"closed"}' "http://localhost:3000/api/admin/feedback/FB-20261129-7K3QXM"
+```
+
+Шүүлтүүрүүд: `q` (нэр, зурвас дотор бүтэн текст хайлт, кирилл үгийн эхлэлээр; `FB-…` дугаар бол яг тэр бичлэг), `topic` (`question` / `suggestion` / `complaint`), `status`, `email`, `from`, `to` (ISO огноо), `limit` (≤200), `offset`.
 
 ## 3. Тест ажиллуулах
 
@@ -67,6 +77,14 @@ Node-ийн өөрийн test runner (`node:test`) + `supertest` ашиглан�
 | `tests/api.test.js` | Даалгаврын 1, 2, 3, 5-р тохиолдол, серверийн validation, админ хайлт, security header |
 | `tests/ratelimit.test.js` | 4-р тохиолдол: 20 хүсэлт → 5 нь орж, 15 нь `429` |
 | `tests/email-limit.test.js` | Нэг имэйлээс цагт хэт олон илгээлт → `429` |
+
+### Хөтөч дээрх end-to-end тест (заавал биш)
+
+```bash
+npm run test:e2e
+```
+
+Компьютер дээр суусан **Google Chrome**-ыг `playwright-core`-оор (том browser татахгүй) headless горимд ажиллуулж, хэрэглэгч шиг формыг бөглөнө: хоосон илгээх → алдаа, латин → кирилл хөрвүүлэх, `.exe`→`.jpg` файл хөтөч дээр татгалзагдах, **давхар товших → DB-д яг 1 мөр**, админ хуудсаар нэвтэрч хайх. Chrome олдохгүй бол тест өөрөө **skip** болно (алдаа биш).
 
 ## 4. Deploy (production)
 
@@ -105,6 +123,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"   # →
 
 - Файлууд `UPLOAD_DIR/YYYY-MM/<random-uuid>.<ext>` хэлбэрээр хадгалагдана. Хэрэглэгчийн файлын нэр диск дээр хэзээ ч ашиглагдахгүй (жинхэнэ нэр нь DB-д).
 - `uploads/` болон `data/` хавтсыг **web root-оос гадна** байлгах, вэбээр шууд serve хийхгүй байх (апп өөрөө serve хийдэггүй; татах нь зөвхөн админ API-аар).
+- Production-д `ADMIN_TOKEN`-ыг урт санамсаргүй утгаар тохируулах (`TOKEN_SECRET`-тэй ижил аргаар үүсгэнэ). Хүсвэл nginx-ээр `/admin.html`, `/api/admin/`-ыг зөвхөн дотоод IP-д нээж болно.
 - Сервер ажиллуулж буй хэрэглэгчид бичих эрх өгнө:
 
 ```bash
@@ -172,11 +191,13 @@ server {
 ```
 ├── public/              # Frontend (build алхамгүй)
 │   ├── index.html
+│   ├── admin.html       # Админ хайлтын хуудас
 │   ├── privacy.html
 │   ├── css/styles.css
 │   └── js/
 │       ├── rules.js     # Validation дүрэм — хөтөч БОЛОН сервер хоёулаа ашиглана
 │       ├── form.js      # Формын логик
+│       ├── admin.js     # Админ хуудасны логик
 │       └── pow-worker.js
 ├── src/
 │   ├── server.js        # Эхлэх цэг
@@ -185,7 +206,7 @@ server {
 │   ├── db.js            # SQLite schema, index, FTS хайлт
 │   ├── routes/          # feedback.js (форм API), admin.js (хайлт)
 │   └── security/        # formToken, botCheck, rateLimit, ipHash
-├── tests/
+├── tests/               # npm test (+ tests/e2e: npm run test:e2e)
 ├── uploads/             # Хавсралтууд (git-д орохгүй)
 ├── data/                # SQLite (git-д орохгүй)
 ├── .env.example

@@ -83,6 +83,7 @@ export function createDb(dbPath) {
     count: db.prepare(`SELECT COUNT(*) AS n FROM submissions`),
     countByEmailSince: db.prepare(`SELECT COUNT(*) AS n FROM submissions WHERE email = ? AND created_at >= ?`),
     byNonce: db.prepare(`SELECT 1 FROM submissions WHERE token_nonce = ?`),
+    setStatus: db.prepare(`UPDATE submissions SET status = ? WHERE public_id = ?`),
   };
 
   // Submission + its files are saved atomically: all or nothing
@@ -101,21 +102,25 @@ export function createDb(dbPath) {
   function search({ q, topic, status, email, from, to, limit = 50, offset = 0 } = {}) {
     const where = [];
     const params = {};
-    if (q)      { where.push('s.id IN (SELECT rowid FROM submissions_fts WHERE submissions_fts MATCH @q)'); params.q = toFtsQuery(q); }
+    const ref = typeof q === 'string' && /^FB-\d{8}-[A-Z0-9]{6}$/i.test(q.trim()) ? q.trim().toUpperCase() : null;
+    if (ref)    { where.push('s.public_id = @ref'); params.ref = ref; }   // paste a reference id -> exact match
+    else if (q && toFtsQuery(q)) { where.push('s.id IN (SELECT rowid FROM submissions_fts WHERE submissions_fts MATCH @q)'); params.q = toFtsQuery(q); }
     if (topic)  { where.push('s.topic = @topic');   params.topic = topic; }
     if (status) { where.push('s.status = @status'); params.status = status; }
     if (email)  { where.push('s.email = @email');   params.email = email.toLowerCase(); }
     if (from)   { where.push('s.created_at >= @from'); params.from = from; }
     if (to)     { where.push('s.created_at <= @to');   params.to = to; }
+    const whereSql = where.length ? 'WHERE ' + where.join(' AND ') : '';
+    const total = db.prepare(`SELECT COUNT(*) AS n FROM submissions s ${whereSql}`).get(params).n;
     params.limit = Math.min(Number(limit) || 50, 200);
     params.offset = Math.max(Number(offset) || 0, 0);
     const sql = `
       SELECT s.id, s.public_id, s.name, s.email, s.phone, s.topic, s.message, s.status, s.created_at,
              (SELECT COUNT(*) FROM files f WHERE f.submission_id = s.id) AS file_count
       FROM submissions s
-      ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
+      ${whereSql}
       ORDER BY s.created_at DESC LIMIT @limit OFFSET @offset`;
-    return db.prepare(sql).all(params);
+    return { total, items: db.prepare(sql).all(params) };
   }
 
   return {
@@ -127,6 +132,7 @@ export function createDb(dbPath) {
     count: () => stmt.count.get().n,
     countByEmailSince: (email, sinceIso) => stmt.countByEmailSince.get(email, sinceIso).n,
     isNonceUsed: (nonce) => !!stmt.byNonce.get(nonce),
+    setStatus: (publicId, status) => stmt.setStatus.run(status, publicId).changes === 1,
     search,
     close: () => db.close(),
   };

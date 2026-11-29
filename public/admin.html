@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Санал хүсэлт — Админ</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script type="module" src="/js/admin.js"></script>
+</head>
+<body>
+  <main class="shell wide">
+    <header class="intro">
+      <p class="pill">Админ</p>
+      <h1>Ирсэн <em>санал хүсэлтүүд</em></h1>
+    </header>
+
+    <!-- Login: the token stays only in this tab (sessionStorage) -->
+    <section class="card narrow" id="login">
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="admin-token">Админ токен</label>
+          <input id="admin-token" type="password" autocomplete="current-password" required>
+          <p class="hint">.env файл дахь <code>ADMIN_TOKEN</code>. Зөвхөн энэ табд хадгалагдана.</p>
+          <p class="error" id="login-error" aria-live="polite"></p>
+        </div>
+        <button type="submit" class="submit">Нэвтрэх</button>
+      </form>
+    </section>
+
+    <section id="panel" hidden>
+      <form class="card filters" id="filters" role="search">
+        <div class="field grow">
+          <label for="q">Хайх</label>
+          <input id="q" name="q" type="text" placeholder="Нэр, зурвас доторх үг эсвэл FB-… дугаар">
+        </div>
+        <div class="field">
+          <label for="f-topic">Сэдэв</label>
+          <select id="f-topic" name="topic">
+            <option value="">Бүгд</option>
+            <option value="question">Асуулт</option>
+            <option value="suggestion">Санал</option>
+            <option value="complaint">Гомдол</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-status">Төлөв</label>
+          <select id="f-status" name="status">
+            <option value="">Бүгд</option>
+            <option value="new">Шинэ</option>
+            <option value="in_progress">Шийдэж байна</option>
+            <option value="closed">Хаагдсан</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-email">Имэйл</label>
+          <input id="f-email" name="email" type="email">
+        </div>
+        <div class="field">
+          <label for="f-from">Огноо (эхлэх)</label>
+          <input id="f-from" name="from" type="date">
+        </div>
+        <div class="field">
+          <label for="f-to">Огноо (дуусах)</label>
+          <input id="f-to" name="to" type="date">
+        </div>
+        <div class="filter-actions">
+          <button type="submit" class="submit">Хайх</button>
+          <button type="button" class="submit secondary" id="reset">Цэвэрлэх</button>
+        </div>
+      </form>
+
+      <div class="toolbar">
+        <p id="result-info" aria-live="polite"></p>
+        <button type="button" class="link-btn" id="logout">Гарах</button>
+      </div>
+
+      <ul class="results" id="results"></ul>
+
+      <nav class="pager" aria-label="Хуудаслалт">
+        <button type="button" class="submit secondary" id="prev">← Өмнөх</button>
+        <span id="page-info"></span>
+        <button type="button" class="submit secondary" id="next">Дараах →</button>
+      </nav>
+    </section>
+  </main>
+</body>
+</html>
