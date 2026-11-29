@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0d0b09">
   <title>Санал хүсэлт илгээх</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/styles.css">
@@ -12,9 +13,9 @@
 <body>
   <main class="shell">
     <header class="intro">
-      <p class="eyebrow">Санал хүсэлт</p>
-      <h1>Бидэнд хэлэх зүйл байна уу?</h1>
-      <p class="lede">Асуулт, санал, гомдлоо илгээгээрэй. Ихэвчлэн 2 минут зарцуулна. <span class="req-mark" aria-hidden="true">*</span> тэмдэгтэй талбар заавал.</p>
+      <p class="pill">Санал хүсэлт</p>
+      <h1>Бидэнд хэлэх<br><em>зүйл байна уу?</em></h1>
+      <p class="lede">Асуулт, санал, гомдлоо илгээгээрэй. Ихэвчлэн 2 минут зарцуулна.<br><span class="req-mark" aria-hidden="true">*</span> тэмдэгтэй талбар заавал.</p>
     </header>
 
     <section class="card" id="form-card" aria-labelledby="form-title">
@@ -50,12 +51,12 @@
         <div class="row">
           <div class="field" data-field="name">
             <label for="name">Нэр <span class="req-mark" aria-hidden="true">*</span></label>
-            <input id="name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="name-error" placeholder="Жишээ: Дэлгэр">
+            <input id="name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="name-error">
             <p class="error" id="name-error" aria-live="polite"></p>
           </div>
           <div class="field" data-field="email">
             <label for="email">Имэйл <span class="req-mark" aria-hidden="true">*</span></label>
-            <input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required aria-describedby="email-error" placeholder="name@example.com">
+            <input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required aria-describedby="email-error">
             <p class="error" id="email-error" aria-live="polite"></p>
           </div>
         </div>
@@ -137,6 +138,12 @@
       <p class="fine" id="success-note"></p>
       <button type="button" class="submit secondary" id="again">Шинэ хүсэлт илгээх</button>
     </section>
+
+    <footer class="foot">
+      <span class="foot-item">🔒 Хамгаалагдсан холболт</span>
+      <span class="foot-item">CAPTCHA-гүй</span>
+      <a class="foot-item" href="/privacy.html">Нууцлалын бодлого</a>
+    </footer>
 
     <noscript><p class="card">Энэ формыг ашиглахын тулд JavaScript идэвхжүүлнэ үү.</p></noscript>
   </main>

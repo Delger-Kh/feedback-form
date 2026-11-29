@@ -113,7 +113,7 @@ form.addEventListener('input', (e) => {
   if (field === 'message') updateMessageUi();
   if (field && state.touched.has(field)) check(field);
   if (field === 'topic' || field === 'consent') { state.touched.add(field); check(field); }
-  if (field === 'phone' && e.target.id === 'phoneCountry') { updatePhonePlaceholder(); if (state.touched.has('phone')) check('phone'); }
+  if (field === 'phone' && e.target.id === 'phoneCountry' && state.touched.has('phone')) check('phone');
   saveDraft();
   hideSummary();
 });
@@ -124,13 +124,9 @@ const countrySelect = $('#phoneCountry');
 for (const c of COUNTRIES) {
   const opt = document.createElement('option');
   opt.value = c.code;
-  opt.textContent = `${c.flag} +${c.dial}`;
+  opt.textContent = `${c.code} +${c.dial}`;
   opt.title = c.name;
   countrySelect.append(opt);
-}
-function updatePhonePlaceholder() {
-  const c = COUNTRIES.find((x) => x.code === countrySelect.value);
-  $('#phone').placeholder = c ? c.example : '';
 }
 
 // ---------- message: counter + Latin -> Cyrillic helper ----------
@@ -407,7 +403,6 @@ function resetForm() {
   FIELDS.forEach((f) => showError(f, null));
   hideSummary();
   updateMessageUi();
-  updatePhonePlaceholder();
   setSending(false);
 }
 
@@ -421,7 +416,6 @@ $('#again').addEventListener('click', async () => {
 
 // ---------- start ----------
 restoreDraft();
-updatePhonePlaceholder();
 updateMessageUi();
 renderFiles();
 loadToken().catch(() => showSummary('Сервертэй холбогдож чадсангүй. Хуудсаа шинэчилнэ үү.'));
