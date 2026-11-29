@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Санал хүсэлт илгээх</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script type="module" src="/js/form.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="intro">
+      <p class="eyebrow">Санал хүсэлт</p>
+      <h1>Бидэнд хэлэх зүйл байна уу?</h1>
+      <p class="lede">Асуулт, санал, гомдлоо илгээгээрэй. Ихэвчлэн 2 минут зарцуулна. <span class="req-mark" aria-hidden="true">*</span> тэмдэгтэй талбар заавал.</p>
+    </header>
+
+    <section class="card" id="form-card" aria-labelledby="form-title">
+      <h2 id="form-title" class="visually-hidden">Санал хүсэлтийн форм</h2>
+
+      <div class="banner" id="draft-banner" hidden>
+        <span>Өмнө бичиж байсан ноорог тань сэргээгдлээ.</span>
+        <button type="button" class="link-btn" id="draft-clear">Цэвэрлэх</button>
+      </div>
+
+      <form id="feedback-form" novalidate>
+        <!-- 1. Topic -->
+        <fieldset class="field" data-field="topic">
+          <legend>Сэдэв <span class="req-mark" aria-hidden="true">*</span></legend>
+          <div class="chips" role="radiogroup">
+            <label class="chip">
+              <input type="radio" name="topic" value="question">
+              <span class="chip-body"><span class="chip-icon" aria-hidden="true">?</span><span><strong>Асуулт</strong><small>Мэдэхийг хүссэн зүйл</small></span></span>
+            </label>
+            <label class="chip">
+              <input type="radio" name="topic" value="suggestion">
+              <span class="chip-body"><span class="chip-icon" aria-hidden="true">+</span><span><strong>Санал</strong><small>Сайжруулах санаа</small></span></span>
+            </label>
+            <label class="chip">
+              <input type="radio" name="topic" value="complaint">
+              <span class="chip-body"><span class="chip-icon" aria-hidden="true">!</span><span><strong>Гомдол</strong><small>Шийдвэрлэх асуудал</small></span></span>
+            </label>
+          </div>
+          <p class="error" id="topic-error" aria-live="polite"></p>
+        </fieldset>
+
+        <!-- 2. Contact -->
+        <div class="row">
+          <div class="field" data-field="name">
+            <label for="name">Нэр <span class="req-mark" aria-hidden="true">*</span></label>
+            <input id="name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="name-error" placeholder="Жишээ: Дэлгэр">
+            <p class="error" id="name-error" aria-live="polite"></p>
+          </div>
+          <div class="field" data-field="email">
+            <label for="email">Имэйл <span class="req-mark" aria-hidden="true">*</span></label>
+            <input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required aria-describedby="email-error" placeholder="name@example.com">
+            <p class="error" id="email-error" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="field" data-field="phone">
+          <label for="phone">Утасны дугаар <span class="optional">заавал биш</span></label>
+          <div class="phone">
+            <select id="phoneCountry" name="phoneCountry" aria-label="Улсын код"></select>
+            <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" aria-describedby="phone-error phone-hint">
+          </div>
+          <p class="hint" id="phone-hint">Улсын кодгүйгээр бичнэ. Зай, зураас байж болно.</p>
+          <p class="error" id="phone-error" aria-live="polite"></p>
+        </div>
+
+        <!-- 3. Message -->
+        <div class="field" data-field="message">
+          <div class="label-row">
+            <label for="message">Зурвас <span class="req-mark" aria-hidden="true">*</span></label>
+            <span class="counter" id="message-counter" aria-live="off">0 / 2000</span>
+          </div>
+          <textarea id="message" name="message" rows="6" required aria-describedby="message-hint message-error" placeholder="Кирилл үсгээр бичнэ үү..."></textarea>
+          <p class="hint" id="message-hint">10–2000 тэмдэгт, зөвхөн кирилл үсгээр. Тоо, цэг таслал болно.</p>
+          <div class="translit" id="translit" hidden>
+            <span>Латин үсэг илэрлээ.</span>
+            <button type="button" class="link-btn" id="translit-btn">Кирилл рүү хөрвүүлэх</button>
+          </div>
+          <p class="error" id="message-error" aria-live="polite"></p>
+        </div>
+
+        <!-- 4. Files -->
+        <div class="field" data-field="files">
+          <div class="label-row">
+            <span class="label" id="files-label">Хавсралт <span class="optional">заавал биш</span></span>
+            <span class="counter" id="files-counter">0 / 3</span>
+          </div>
+          <label class="dropzone" id="dropzone" for="files">
+            <input id="files" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" aria-labelledby="files-label" aria-describedby="files-hint files-error">
+            <span class="dz-icon" aria-hidden="true">⇪</span>
+            <span><strong>Файл сонгох</strong> эсвэл энд чирж оруулах</span>
+            <span class="hint" id="files-hint">JPG, PNG, WEBP, PDF · 3 хүртэл файл · тус бүр 5 MB хүртэл · Ctrl+V-ээр зураг буулгаж болно</span>
+          </label>
+          <ul class="file-list" id="file-list"></ul>
+          <p class="error" id="files-error" aria-live="polite"></p>
+        </div>
+
+        <!-- Honeypot: invisible to people, filled by bots. Do not remove. -->
+        <div class="hp" aria-hidden="true">
+          <label for="website">Вэбсайт</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+
+        <!-- 5. Consent -->
+        <div class="field" data-field="consent">
+          <label class="check">
+            <input id="consent" name="consent" type="checkbox" aria-describedby="consent-error">
+            <span><a href="/privacy.html" target="_blank" rel="noopener">Нууцлалын бодлого</a>-ыг уншиж, мэдээллээ боловсруулахыг зөвшөөрч байна. <span class="req-mark" aria-hidden="true">*</span></span>
+          </label>
+          <p class="error" id="consent-error" aria-live="polite"></p>
+        </div>
+
+        <div class="summary" id="summary" role="alert" hidden></div>
+
+        <button type="submit" class="submit" id="submit">
+          <span class="submit-label">Илгээх</span>
+          <span class="progress" aria-hidden="true"><span class="progress-bar" id="progress-bar"></span></span>
+        </button>
+        <p class="fine">CAPTCHA шаардлагагүй. Таны хүсэлтийг давхардуулж илгээх боломжгүй тул товчийг дахин дарахаас бүү санаа зов.</p>
+      </form>
+    </section>
+
+    <section class="card success" id="success" hidden tabindex="-1" aria-live="polite">
+      <div class="success-mark" aria-hidden="true">✓</div>
+      <h2>Баярлалаа!</h2>
+      <p>Таны хүсэлтийг хүлээн авлаа. Лавлах дугаараа хадгална уу:</p>
+      <div class="ref">
+        <code id="ref-id"></code>
+        <button type="button" class="link-btn" id="copy-ref">Хуулах</button>
+      </div>
+      <p class="fine" id="success-note"></p>
+      <button type="button" class="submit secondary" id="again">Шинэ хүсэлт илгээх</button>
+    </section>
+
+    <noscript><p class="card">Энэ формыг ашиглахын тулд JavaScript идэвхжүүлнэ үү.</p></noscript>
+  </main>
+</body>
+</html>
