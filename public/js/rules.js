@@ -15,18 +15,38 @@ export const TOPICS = {
   complaint: 'Гомдол',
 };
 
-// dial = country calling code, nsn = national number pattern (digits only, no trunk 0)
+// dial = country calling code, nsn = national number pattern (digits only, no trunk 0).
+// Ordered by how likely a Mongolian user is to need it; "OTHER" accepts any valid
+// international number (E.164) so no country is ever blocked.
 export const COUNTRIES = [
-  { code: 'MN', name: 'Монгол',        flag: '🇲🇳', dial: '976', nsn: /^[1-9]\d{7}$/,            example: '99112233' },
-  { code: 'CN', name: 'Хятад',         flag: '🇨🇳', dial: '86',  nsn: /^1\d{10}$/,               example: '13812345678' },
-  { code: 'RU', name: 'Орос',          flag: '🇷🇺', dial: '7',   nsn: /^[3489]\d{9}$/,           example: '9123456789' },
-  { code: 'KZ', name: 'Казахстан',     flag: '🇰🇿', dial: '7',   nsn: /^[67]\d{9}$/,             example: '7012345678' },
-  { code: 'KR', name: 'Солонгос',      flag: '🇰🇷', dial: '82',  nsn: /^1\d{8,9}$/,              example: '1012345678' },
-  { code: 'JP', name: 'Япон',          flag: '🇯🇵', dial: '81',  nsn: /^[1-9]\d{8,9}$/,          example: '9012345678' },
-  { code: 'US', name: 'АНУ',           flag: '🇺🇸', dial: '1',   nsn: /^[2-9]\d{2}[2-9]\d{6}$/,  example: '2025550123' },
-  { code: 'GB', name: 'Их Британи',    flag: '🇬🇧', dial: '44',  nsn: /^[1-9]\d{9}$/,            example: '7400123456' },
-  { code: 'DE', name: 'Герман',        flag: '🇩🇪', dial: '49',  nsn: /^[1-9]\d{6,12}$/,         example: '15123456789' },
-  { code: 'AE', name: 'АНЭУ',          flag: '🇦🇪', dial: '971', nsn: /^(5\d{8}|[2-9]\d{7})$/,   example: '501234567' },
+  { code: 'MN', name: 'Монгол',       dial: '976', nsn: /^[1-9]\d{7}$/,           example: '99112233' },
+  { code: 'CN', name: 'Хятад',        dial: '86',  nsn: /^1\d{10}$/,              example: '13812345678' },
+  { code: 'RU', name: 'Орос',         dial: '7',   nsn: /^[3489]\d{9}$/,          example: '9123456789' },
+  { code: 'KR', name: 'Солонгос',     dial: '82',  nsn: /^1\d{8,9}$/,             example: '1012345678' },
+  { code: 'JP', name: 'Япон',         dial: '81',  nsn: /^[1-9]\d{8,9}$/,         example: '9012345678' },
+  { code: 'US', name: 'АНУ',          dial: '1',   nsn: /^[2-9]\d{2}[2-9]\d{6}$/, example: '2025550123' },
+  { code: 'KZ', name: 'Казахстан',    dial: '7',   nsn: /^[67]\d{9}$/,            example: '7012345678' },
+  { code: 'DE', name: 'Герман',       dial: '49',  nsn: /^[1-9]\d{6,12}$/,        example: '15123456789' },
+  { code: 'GB', name: 'Их Британи',   dial: '44',  nsn: /^[1-9]\d{9}$/,           example: '7400123456' },
+  { code: 'AE', name: 'АНЭУ',         dial: '971', nsn: /^(5\d{8}|[2-9]\d{7})$/,  example: '501234567' },
+  { code: 'TR', name: 'Турк',         dial: '90',  nsn: /^[2-5]\d{9}$/,           example: '5012345678' },
+  { code: 'CZ', name: 'Чех',          dial: '420', nsn: /^[2-9]\d{8}$/,           example: '601123456' },
+  { code: 'PL', name: 'Польш',        dial: '48',  nsn: /^[1-9]\d{8}$/,           example: '512345678' },
+  { code: 'HU', name: 'Унгар',        dial: '36',  nsn: /^[1-9]\d{7,8}$/,         example: '201234567' },
+  { code: 'FR', name: 'Франц',        dial: '33',  nsn: /^[1-9]\d{8}$/,           example: '612345678' },
+  { code: 'NL', name: 'Нидерланд',    dial: '31',  nsn: /^[1-9]\d{8}$/,           example: '612345678' },
+  { code: 'SE', name: 'Швед',         dial: '46',  nsn: /^[1-9]\d{6,9}$/,         example: '701234567' },
+  { code: 'AU', name: 'Австрали',     dial: '61',  nsn: /^[2-478]\d{8}$/,         example: '412345678' },
+  { code: 'CA', name: 'Канад',        dial: '1',   nsn: /^[2-9]\d{2}[2-9]\d{6}$/, example: '6135550123' },
+  { code: 'SG', name: 'Сингапур',     dial: '65',  nsn: /^[3689]\d{7}$/,          example: '81234567' },
+  { code: 'HK', name: 'Хонконг',      dial: '852', nsn: /^[2-9]\d{7}$/,           example: '51234567' },
+  { code: 'TW', name: 'Тайвань',      dial: '886', nsn: /^[2-9]\d{7,8}$/,         example: '912345678' },
+  { code: 'TH', name: 'Тайланд',      dial: '66',  nsn: /^[2-9]\d{7,8}$/,         example: '812345678' },
+  { code: 'VN', name: 'Вьетнам',      dial: '84',  nsn: /^[35789]\d{8}$/,         example: '912345678' },
+  { code: 'IN', name: 'Энэтхэг',      dial: '91',  nsn: /^[6-9]\d{9}$/,           example: '9123456789' },
+  { code: 'UZ', name: 'Узбекистан',   dial: '998', nsn: /^[1-9]\d{8}$/,           example: '901234567' },
+  { code: 'KG', name: 'Киргиз',       dial: '996', nsn: /^[1-9]\d{8}$/,           example: '700123456' },
+  { code: 'OTHER', name: 'Бусад улс', dial: null,  nsn: null,                      example: '+39 06 1234 5678' },
 ];
 
 export const FILE_TYPES = {
@@ -84,6 +104,14 @@ export function parsePhone(countryCode, raw) {
   if (!country) return { ok: false, error: 'Улсаа сонгоно уу' };
   if (/[^\d\s()+\-.]/.test(value)) return { ok: false, error: 'Зөвхөн цифр оруулна уу' };
   let digits = value.replace(/\D/g, '');
+  // "Other country": user types the full international number; validate as E.164
+  // (country code + number, 8–15 digits, no leading zero)
+  if (country.code === 'OTHER') {
+    if (!value.startsWith('+') && !value.startsWith('00')) return { ok: false, error: 'Улсын кодтой нь бичнэ үү. Жишээ: +39 06 1234 5678' };
+    digits = digits.replace(/^00/, '');
+    if (!/^[1-9]\d{7,14}$/.test(digits)) return { ok: false, error: 'Олон улсын дугаар буруу байна (8–15 цифр)' };
+    return { ok: true, phone: `+${digits}`, country: 'OTHER' };
+  }
   // User may paste "+976 9911 2233" or "00976...": strip the country code they already typed
   if (value.startsWith('+') || value.startsWith('00')) {
     digits = digits.replace(/^00/, '');

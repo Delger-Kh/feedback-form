@@ -113,7 +113,12 @@ form.addEventListener('input', (e) => {
   if (field === 'message') updateMessageUi();
   if (field && state.touched.has(field)) check(field);
   if (field === 'topic' || field === 'consent') { state.touched.add(field); check(field); }
-  if (field === 'phone' && e.target.id === 'phoneCountry' && state.touched.has('phone')) check('phone');
+  if (field === 'phone' && e.target.id === 'phoneCountry') {
+    $('#phone-hint').textContent = countrySelect.value === 'OTHER'
+      ? 'Улсын кодтой нь бичнэ, жишээ нь +39 ...'
+      : 'Улсын кодгүйгээр бичнэ. Зай, зураас байж болно.';
+    if (state.touched.has('phone')) check('phone');
+  }
   saveDraft();
   hideSummary();
 });
@@ -124,7 +129,8 @@ const countrySelect = $('#phoneCountry');
 for (const c of COUNTRIES) {
   const opt = document.createElement('option');
   opt.value = c.code;
-  opt.textContent = `${c.code} +${c.dial}`;
+  // Closed select shows the short "MN +976"; the name is in the tooltip
+  opt.textContent = c.dial ? `${c.code} +${c.dial}` : c.name;
   opt.title = c.name;
   countrySelect.append(opt);
 }
