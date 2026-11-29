@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS submissions (
   id               INTEGER PRIMARY KEY AUTOINCREMENT,
   public_id        TEXT    NOT NULL UNIQUE,              -- shown to user, e.g. FB-20261129-7K3Q
   idempotency_key  TEXT    NOT NULL UNIQUE,              -- case 1: same key => same row
+  token_nonce      TEXT    NOT NULL UNIQUE,              -- one form token = one submission (no token reuse)
   content_hash     TEXT    NOT NULL,                     -- case 1: same content => duplicate
   name             TEXT    NOT NULL,
   email            TEXT    NOT NULL,                     -- stored lowercase
@@ -67,9 +68,9 @@ export function createDb(dbPath) {
   // Prepared once, reused: faster and immune to SQL injection
   const stmt = {
     insertSub: db.prepare(`
-      INSERT INTO submissions (public_id, idempotency_key, content_hash, name, email,
+      INSERT INTO submissions (public_id, idempotency_key, token_nonce, content_hash, name, email,
         phone_country, phone, topic, message, consent_at, ip_hash, user_agent)
-      VALUES (@public_id, @idempotency_key, @content_hash, @name, @email,
+      VALUES (@public_id, @idempotency_key, @token_nonce, @content_hash, @name, @email,
         @phone_country, @phone, @topic, @message, @consent_at, @ip_hash, @user_agent)`),
     insertFile: db.prepare(`
       INSERT INTO files (submission_id, stored_name, original_name, mime, size, sha256)
@@ -80,6 +81,8 @@ export function createDb(dbPath) {
       ORDER BY created_at DESC LIMIT 1`),
     filesOf: db.prepare(`SELECT id, original_name, mime, size FROM files WHERE submission_id = ?`),
     count: db.prepare(`SELECT COUNT(*) AS n FROM submissions`),
+    countByEmailSince: db.prepare(`SELECT COUNT(*) AS n FROM submissions WHERE email = ? AND created_at >= ?`),
+    byNonce: db.prepare(`SELECT 1 FROM submissions WHERE token_nonce = ?`),
   };
 
   // Submission + its files are saved atomically: all or nothing
@@ -122,6 +125,8 @@ export function createDb(dbPath) {
     findRecentByHash: (hash, sinceIso) => stmt.recentByHash.get(hash, sinceIso),
     filesOf: (id) => stmt.filesOf.all(id),
     count: () => stmt.count.get().n,
+    countByEmailSince: (email, sinceIso) => stmt.countByEmailSince.get(email, sinceIso).n,
+    isNonceUsed: (nonce) => !!stmt.byNonce.get(nonce),
     search,
     close: () => db.close(),
   };
